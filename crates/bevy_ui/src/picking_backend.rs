@@ -103,6 +103,7 @@ pub fn ui_picking(
     camera_query: Query<(Entity, &Camera, Has<UiPickingCamera>)>,
     primary_window: Query<Entity, With<PrimaryWindow>>,
     settings: Res<UiPickingSettings>,
+    ui_scale: Res<crate::UiScale>,
     ui_stack: Res<UiStack>,
     node_query: Query<NodeQuery>,
     mut output: MessageWriter<PointerHits>,
@@ -135,8 +136,9 @@ pub fn ui_picking(
             let Ok((_, camera_data, _)) = camera_query.get(camera) else {
                 continue;
             };
-            let mut pointer_pos =
-                pointer_location.position * camera_data.target_scaling_factor().unwrap_or(1.);
+            let mut pointer_pos = pointer_location.position
+                * camera_data.target_scaling_factor().unwrap_or(1.)
+                * ui_scale.0;
             if let Some(viewport) = camera_data.physical_viewport_rect() {
                 if !viewport.as_rect().contains(pointer_pos) {
                     // The pointer is outside the viewport, skip it
